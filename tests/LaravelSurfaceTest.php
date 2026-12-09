@@ -94,6 +94,28 @@ class LaravelSurfaceTest extends TestCase
         $this->assertSame('jwt-2', Cache::get('zuma_token_'.md5('merchant-a')));
     }
 
+    public function test_failed_relogin_after_401_leaves_no_token_cached(): void
+    {
+        $key = 'zuma_token_'.md5('merchant-a');
+        Cache::put($key, 'stale', 120);
+
+        $history = [];
+        $client = $this->clientWithResponses($history, [
+            new Response(401, [], json_encode(['message' => 'expired'])),
+            new Response(500, [], json_encode(['message' => 'login down'])),
+        ]);
+
+        try {
+            $client->request('GET', '/commerce/ping');
+            $this->fail('expected the failed re-login to throw');
+        } catch (\Exception $e) {
+            $this->assertStringContainsString('Authentication failed', $e->getMessage());
+        }
+
+        $this->assertCount(2, $history);
+        $this->assertFalse(Cache::has($key));
+    }
+
     private function clientWithResponses(array &$history, array $responses): Client
     {
         $stack = HandlerStack::create(new MockHandler($responses));
