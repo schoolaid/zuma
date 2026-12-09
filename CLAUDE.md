@@ -241,5 +241,5 @@ When `email` is provided and payment is approved (code `00`):
 ## Package Requirements
 
 - PHP 8.0+
-- Laravel 8-12
+- Laravel 10-13 (dev dependencies need testbench 8+, i.e. Laravel 10+)
 - GuzzleHTTP 7.0+

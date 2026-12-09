@@ -10,7 +10,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 use Mockery;
-use PHPUnit\Framework\TestCase;
+use Orchestra\Testbench\TestCase;
 use SchoolAid\Zuma\Actions\PaymentToken;
 use SchoolAid\Zuma\Client;
 use SchoolAid\Zuma\Requests\PaymentTokenRequest;
@@ -127,10 +127,6 @@ class InstallmentsValidationTest extends TestCase
         Cache::shouldReceive('get')->andReturn('mock-token');
         Cache::shouldReceive('put')->andReturn(true);
         Cache::shouldReceive('forget')->andReturn(true);
-
-        if (!function_exists('config')) {
-            require_once __DIR__ . '/helpers.php';
-        }
 
         $history = [];
         $mock = new MockHandler([
