@@ -116,6 +116,22 @@ class LaravelSurfaceTest extends TestCase
         $this->assertFalse(Cache::has($key));
     }
 
+    public function test_the_cached_token_expires_after_token_ttl(): void
+    {
+        $history = [];
+        $client = $this->clientWithResponses($history, [
+            new Response(200, [], json_encode(['token' => 'jwt-1'])),
+            new Response(200, [], json_encode(['ok' => true])),
+        ]);
+        $client->request('GET', '/commerce/ping');
+        $key = 'zuma_token_'.md5('merchant-a');
+
+        $this->travel(119)->seconds();
+        $this->assertSame('jwt-1', Cache::get($key));
+        $this->travel(2)->seconds();
+        $this->assertFalse(Cache::has($key), 'the token must not outlive zuma.token_ttl (120 s here)');
+    }
+
     private function clientWithResponses(array &$history, array $responses): Client
     {
         $stack = HandlerStack::create(new MockHandler($responses));
